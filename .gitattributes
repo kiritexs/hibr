@@ -1,0 +1,7 @@
+# Force LF for all plugin sources so the sha256 checksums in
+# index.min.json stay stable regardless of the contributor's OS / git
+# autocrlf setting. The app verifies sha256(downloaded bytes) against the
+# manifest checksum, so a CRLF flip would break installation.
+* text=auto eol=lf
+*.js text eol=lf
+*.json text eol=lf

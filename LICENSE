@@ -1,0 +1,505 @@
+Waraq Source-Available License
+==============================
+(based on the Kiritex Proprietary Software License)
+
+Copyright (c) 2026 Kiritex.
+All Rights Reserved Worldwide.
+
+Waraq (ورق) is a reader for web novels, for Android and desktop, that
+reads its sources through plugins. This software, together with its
+source code, design, user interface, plugin host and plugin interface,
+configuration, documentation, and every other file in the official
+repository that is not listed under Section 5 (collectively, the
+"Work"), is the proprietary property of its author, who publishes under
+the name "Kiritex" (the "Author"). "You" means any person or entity that
+accesses, views, clones, builds, or otherwise uses the Work.
+
+The Work also includes the Author's official plugin repository, Hibr
+(حبر), at https://github.com/kiritexs/hibr: its plugins, tools, and other
+files, except what Section 5 lists. Users may still install plugins from
+any other repository they choose.
+
+Other words used in this LICENSE:
+
+  - "Personal use" means use by you, for yourself.
+  - "Commercial" means done for money or other commercial advantage,
+    including selling, charging for access, showing ads, subscriptions,
+    or features, content, or removal of limits that require payment, in
+    or for the Work, a fork, or any build of either. Two things are not
+    commercial: earning from your own review, tutorial, article, or
+    video about the Work; and asking for voluntary donations for your
+    own work on a fork, as long as nothing in the fork depends on
+    paying.
+  - "Plugin" means a separate script that the Work loads through its
+    plugin interface to read a source, together with its listing in a
+    plugin repository.
+  - "Official repository" means the Author's repository for the app on
+    GitHub, currently https://github.com/kiritexs/waraq; "Hibr" means the
+    Author's plugin repository, currently https://github.com/kiritexs/hibr.
+    Each includes wherever the Author announces it has moved. Together they
+    are the "official repositories".
+  - A "substantial portion" or "substantial part" is judged by how
+    important the copied part is to the Work, not only by its size.
+
+The Work is published in source-available form so that people can read
+it, build it, and use it for themselves. Public visibility is NOT an
+open-source license and does NOT place the Work in the public domain. The
+Author reserves all rights in and to the Work except those expressly
+granted in Section 2.
+
+This LICENSE covers every version of the Work: every past and future
+commit, release, and build. Whenever the Author publishes a new version
+of this LICENSE, it replaces the earlier ones for every version of the
+Work, old and new, from the day it is published, except that a change
+does not take away or limit a permission you already had for a copy you
+obtained before it (Section 13(i)).
+
+The novels Waraq shows belong to their authors and the sites that publish
+them, and plugins belong to the people who write them. Neither is claimed
+by this LICENSE. See Section 5.
+
+BY ACCESSING, VIEWING, CLONING, BUILDING, OR OTHERWISE USING THE WORK,
+YOU ACKNOWLEDGE THAT YOU HAVE READ AND AGREE TO BE BOUND BY THIS LICENSE.
+IF YOU DO NOT AGREE, YOU MUST NOT ACCESS OR USE THE WORK.
+
+
+1. OWNERSHIP
+------------
+
+The Work is owned exclusively by the Author, except the copyright that
+contributors keep in their own Contributions under Section 4. All other
+intellectual property rights in the Work — including copyright, database
+rights, design rights, moral rights, trade secrets, trade dress, and
+trademarks — belong solely to the Author. The Work is protected worldwide
+under the Berne Convention for the Protection of Literary and Artistic
+Works, the WIPO Copyright Treaty, the TRIPS Agreement, and the national
+laws of every country in which protection is available. Nothing in this
+LICENSE transfers or assigns any ownership, in whole or in part, to
+anyone.
+
+
+2. PERMITTED USE
+----------------
+
+You MAY, free of charge and without asking:
+
+  (a) Read and study the source code.
+
+  (b) Install and use the Work on your own devices for your personal,
+      non-commercial use — including everyday reading — either from a
+      build the Author publishes (for example on the official repository's
+      Releases page) or by cloning the official repository and building it
+      yourself, and install the official plugins from Hibr through the
+      Work.
+
+  (c) Change your own local copy for your personal, non-commercial use
+      (for example to adjust a setting or the reader's look), provided
+      the changed version is never distributed or used by anyone else.
+      Your changes may be published only as a public fork (see "Forks"
+      below).
+
+  (d) Write plugins that work with the Work through its plugin interface,
+      and publish them, and repositories of them, under any terms you
+      choose. A plugin you write is your own work, not part of the Work,
+      provided it does not copy a substantial part of the Work. This does
+      not permit distributing the Work itself with your plugins.
+
+  (e) Quote short excerpts of code (up to 25 lines in total per article,
+      review, or other work) in good-faith commentary, education, or
+      review, provided that clear attribution to "Waraq by Kiritex
+      (https://kiritex.com)" is given, the excerpt is not the substantive
+      content of your work, and the use is not commercial.
+
+  (f) Link to the official repositories and share them with others.
+
+  (g) Take screenshots and record videos of the Work running, and publish
+      them in reviews, tutorials, articles, and discussions, with credit
+      to "Waraq by Kiritex".
+
+Forks. You may fork the official repository or Hibr on GitHub and change
+your fork, provided that:
+
+  (i)   the fork stays public for as long as it exists, and keeps this
+        LICENSE unchanged with every copyright notice and attribution
+        (Section 3(g));
+
+  (ii)  the fork, and anything built from it, is used only for personal,
+        non-commercial purposes, and is not distributed or published
+        anywhere else as source, build, installer, or package. Builds of
+        the fork may not be published at all, including on the fork's
+        own Releases page or as downloadable CI artifacts
+        (Section 3(a)-(c));
+
+  (iii) the fork says clearly that it is a fork of Waraq (or Hibr) by
+        Kiritex and not the official app or plugins (Section 3(h)).
+
+The Author asks, without requiring it, that improvements made in a fork
+be offered back to the official repository as a pull request (Section 4),
+so that everyone gets them in one place. A fork grants no right beyond
+this paragraph.
+
+
+3. PROHIBITED USE
+-----------------
+
+Except as expressly allowed in Section 2, you MAY NOT, anywhere in the
+world, in any form or medium, in whole or in part, without the prior
+written permission of the Author:
+
+  (a) Copy, mirror, republish, or redistribute the Work or any
+      substantial portion of it — as source code or as a build, installer,
+      or package — including on another repository or website. A public
+      fork allowed by Section 2 is not a breach of this paragraph.
+
+  (b) Publish or distribute the Work, or any modified or rebranded
+      version of it, to any app store, marketplace, package registry,
+      download site, or other platform.
+
+  (c) Sell, sublicense, lease, rent, bundle, or otherwise commercialize
+      the Work, or use it in any commercial product or service.
+
+  (d) Create and distribute derivative works, or copy the Work's code,
+      artwork, icons, user-interface text, or overall look as the basis
+      of your own product, project, or service. General ideas, patterns,
+      and conventions that the Work shares with other apps (such as
+      Mihon and LNReader) are not claimed.
+
+  (e) Use the Work, or any part of it, to run a website, server, bot, or
+      other service that fetches, stores, or serves content for other
+      people.
+
+  (f) Use the Work, in whole or in part, to train or fine-tune any
+      machine-learning or AI model, or include it in any dataset, corpus,
+      or embedding index made for that purpose, commercial or
+      non-commercial. Asking an AI assistant about a part of the code is
+      not training.
+
+  (g) Strip, remove, alter, or obscure any copyright notice, attribution,
+      branding, or this LICENSE file from any copy or excerpt of the Work.
+
+  (h) Use the name "Waraq" or "ورق" for a reading or novel application, or
+      "Hibr" or "حبر" for a plugin repository, or the name "Kiritex", the
+      Author's name, or any associated mark or visual identity, in any way
+      that suggests the official app, endorsement, partnership, or origin
+      where none exists.
+
+  (i) Reverse-engineer, decompile, or disassemble any compiled build of
+      the Work published by the Author, or circumvent any technical or
+      license measure that protects it.
+
+Any use of the Work beyond Section 2 requires a separate, written license
+granted by the Author.
+
+
+4. CONTRIBUTIONS, FEEDBACK, AND CONTRIBUTOR LIABILITY
+-----------------------------------------------------
+
+Bug reports, translations, and pull requests are welcome in the official
+repository and in Hibr (see CONTRIBUTING.md in each); for a larger
+change, please open an issue first. If you submit, propose, push, or
+otherwise make available any contribution — including any code,
+translation, modification, fix, branch, pull request, feedback,
+suggestion, or idea (a "Contribution") — relating to the Work, then by
+doing so the following apply automatically:
+
+  (a) License to the Author. You keep the copyright in your
+      Contribution. You grant the Author a perpetual, worldwide,
+      non-exclusive, irrevocable, royalty-free, and fully sublicensable
+      license to use, copy, modify, distribute, relicense, and otherwise
+      exploit the Contribution, as part of the Work or on its own, for any
+      purpose, including commercially and under any license terms the
+      Author chooses. This includes a license under any patent you hold
+      that the Contribution uses. To the fullest extent permitted by law,
+      you waive — or, where waiver is not permitted, agree never to
+      assert — any moral rights in the Contribution against the Author or
+      anyone the Author licenses it to. Once included, the Contribution
+      is distributed as part of the Work under this LICENSE, and the
+      Author alone decides the Work's terms. The Author credits every
+      accepted Contribution to its contributor, under the name or handle
+      the contributor chooses, in the official repository it was made to
+      (at least in its commit history).
+
+  (b) Your warranties. You represent and warrant that the Contribution is
+      your own original work, or work whose license lets you submit it
+      under these terms — in which case you name its source in the
+      Contribution and keep its notices; that you have the full right and
+      authority to submit it, including any permission your employer needs
+      to give; and that it does not infringe, misappropriate, or violate
+      any patent, copyright, trademark, trade secret, or other right of
+      any third party.
+
+  (c) Your responsibility. You are responsible for your own Contribution.
+      The Author bears no responsibility or liability for any
+      Contribution, and may remove any Contribution at any time.
+
+  (d) No obligation. The Author is under no obligation to review, accept,
+      use, retain, compensate, or keep confidential any
+      Contribution, and may modify, reject, or remove it at any time.
+
+A plugin is not a Contribution unless you offer it to the official
+repository or to Hibr.
+Plugins published elsewhere stay yours (Section 2(d)).
+
+
+5. CONTENT, PLUGINS, AND THIRD-PARTY COMPONENTS
+-----------------------------------------------
+
+The following are NOT part of the Work, are not owned by the Author, and
+are not licensed by this LICENSE. Each stays under its own terms, listed
+in THIRD_PARTY_NOTICES.md (in Hibr, NOTICE.md):
+
+  (a) The novels, chapters, covers, and other content that Waraq shows,
+      which belong to their authors and the sites that publish them. The
+      Work includes none of it; it is fetched at run time by plugins the
+      user chooses to install.
+
+  (b) Plugins and plugin repositories made by other people, which each
+      carry their own license.
+
+  (c) Code ported from Mihon (Apache-2.0), in
+      lib/core/utils/chapter_number.dart and
+      lib/core/utils/fetch_interval.dart.
+
+  (d) The Public Suffix List (Mozilla Public License 2.0), in
+      lib/core/network/public_suffix_list.g.dart.
+
+  (e) The fonts the Work loads (Inter and Lora, SIL Open Font License
+      1.1), and every software library, SDK, and package the Work depends
+      on (MIT, BSD, Apache-2.0, and others).
+
+  (f) In Hibr: the parts of plugins ported from LNReader's plugins
+      (https://github.com/lnreader/lnreader-plugins, MIT License,
+      Copyright (c) 2021 Rajarshee Chatterjee), which keep that notice;
+      and the sites' icons and logos, which belong to those sites.
+
+Nothing in this LICENSE grants additional rights to those components or
+modifies their original licenses.
+
+
+6. TRADEMARKS
+-------------
+
+"Kiritex" and the Kiritex wordmark, monogram, and visual identity, and
+the names "Waraq" (ورق) with its icon as used for this app and "Hibr"
+(حبر) as used for its plugin repository, identify the Author's work. Use
+of these names for identification, attribution, or critical commentary
+in good faith is permitted. All other uses — including in app names,
+domain names, project names, social handles, or marketing material for a
+reading or novel application — require explicit prior written
+permission.
+
+
+7. RESERVATION OF RIGHTS
+------------------------
+
+All rights not expressly granted in Section 2 are reserved by the Author.
+No license or right is granted by implication, estoppel, or otherwise
+under any patent, trademark, or other intellectual property right of the
+Author. The Author may change, withdraw, relicense, or stop distributing
+the Work at any time without notice.
+
+
+8. TERMINATION
+--------------
+
+The permissions in Section 2 terminate automatically and immediately,
+without notice, upon any breach of this LICENSE. Upon termination you
+must cease all use of the Work and destroy all copies in your possession
+or control. If it is your first breach and you fix it within 7 days after
+the Author tells you about it, your permissions are restored; this
+applies once. Sections 1, 3, 4, 5, 6, 7, 9, 11, 12, and 13 survive
+termination.
+
+End of the project. The permissions in Section 2 last only while the
+Author publishes the Work's source under this LICENSE. They end 30 days
+after the Author announces, in the official repository (its README or a
+release note) or at https://kiritex.com, that the Work's source is no
+longer published under this LICENSE. An announcement anywhere else does
+not count. Charging for something — a paid feature or a supporter tier,
+say — while the source stays published under this LICENSE does not end
+the project.
+
+From the end date:
+
+  (a) no one may build, fork, change, publish, or distribute the Work's
+      source code. Reading and studying a copy you already have remains
+      allowed after the end date;
+
+  (b) forks that already exist may stay where they are, frozen: no new
+      commits, builds, or releases. No one has to delete a copy. GitHub
+      may keep showing and copying frozen forks under its own terms;
+      doing anything more with them needs a written license;
+
+  (c) a build already installed on your devices, official or built by
+      you before the end date, may still be used for your personal use;
+
+  (d) anyone who wants to continue the project in any form — keep
+      developing it, build or publish it, or take over a fork — needs a
+      written license from the Author.
+
+Moving the official repository, with an announcement of where it moved,
+does not end the project. Hibr ends only by its own announcement, made
+in the same places; ending one does not end the other. This rule is part
+of every version of this LICENSE; it is not an update under Section
+13(i).
+
+
+9. ENFORCEMENT
+--------------
+
+Unauthorized use of the Work is a violation of copyright law, trademark
+law, and (where applicable) the terms of this LICENSE. The Author
+reserves the right to pursue all available legal remedies, in any
+jurisdiction where infringement occurs, including (where available) DMCA
+and equivalent takedown notices, cease-and-desist demands, statutory and
+actual damages, account of profits, injunctive relief, and recovery of
+legal fees, against any party found in violation.
+
+If you discover unauthorized copies, derivatives, or redeployments of the
+Work, please report them to: kiritex@spacie.net
+
+
+10. PERMISSION REQUESTS
+-----------------------
+
+For any use not expressly permitted above — including redistribution,
+publishing a build, commercial licensing, or extensive code reuse —
+contact:
+
+  Kiritex
+  kiritex@spacie.net
+
+Permission, if granted, will be in writing and will specify the scope,
+duration, territory, and any compensation involved.
+
+
+11. NO WARRANTY, AND LIMITS OF LIABILITY
+----------------------------------------
+
+Waraq is free and made with care, but like almost all free software it
+comes with no guarantee. In plain words: you use it at your own
+discretion, and the Author can't be held responsible if something goes
+wrong. The formal terms:
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+Plugins are code written by other people that runs on your device. The
+Author does not make, review, or host them, is not affiliated with the
+sites they read from, and is not responsible for any plugin or for the
+content it shows. You are responsible for the plugins you install, and
+for following the terms of the sites you read from and the laws where you
+live.
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHOR SHALL NOT BE LIABLE
+FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT, OR
+OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE WORK OR ITS
+USE.
+
+
+12. INTERNATIONAL PROTECTION, GOVERNING LAW, AND JURISDICTION
+------------------------------------------------------------
+
+  (a) Worldwide protection. The Work is protected by copyright and
+      related rights worldwide under the international treaties named in
+      Section 1, as implemented by the national laws of each country. The
+      Author may assert and enforce these rights in every country in
+      which the Work is protected.
+
+  (b) Governing law. This LICENSE is governed by and construed under the
+      laws of the Arab Republic of Egypt, without regard to its
+      conflict-of-laws rules, together with the international treaties
+      referenced above.
+
+  (c) Non-exclusive jurisdiction. The competent courts of the Arab Republic
+      of Egypt have jurisdiction over disputes arising under this
+      LICENSE. This jurisdiction is NON-EXCLUSIVE: the Author may, at the
+      Author's sole option, bring proceedings, seek relief, or enforce
+      any judgment against an infringing party in any other competent
+      court or jurisdiction — including where the infringer resides, is
+      established, or holds assets, or where the infringement occurs —
+      and you submit to the jurisdiction of any such forum chosen by the
+      Author.
+
+  (d) Equitable relief. You acknowledge that any breach may cause the
+      Author irreparable harm for which monetary damages are inadequate,
+      and that the Author is entitled to seek injunctive and other
+      equitable relief in any competent jurisdiction, without the need to
+      post bond.
+
+  (e) Optional mediation. Either party may propose mediation under the
+      WIPO Mediation Rules, administered by the WIPO Arbitration and
+      Mediation Center, held online, in English or Arabic. Mediation is
+      voluntary: it does not stop either party from going to court, and
+      it does not stop the Author from sending takedown notices or
+      seeking urgent relief.
+
+
+13. GENERAL
+-----------
+
+  (a) Entire agreement. This LICENSE is the entire agreement between you
+      and the Author concerning the Work and supersedes all prior or
+      contemporaneous understandings regarding it.
+
+  (b) No waiver. The Author's failure to enforce any provision is not a
+      waiver of the right to enforce it later.
+
+  (c) Severability. If any provision is held invalid or unenforceable, it
+      shall be limited or severed to the minimum extent necessary, and the
+      remaining provisions shall continue in full force and effect.
+
+  (d) Assignment. The Author may freely assign or transfer this LICENSE
+      and all rights in the Work. You may not assign or transfer any
+      rights or obligations under this LICENSE without the Author's prior
+      written consent.
+
+  (e) Headings. Headings are for convenience only and do not affect
+      interpretation.
+
+  (f) Compliance and export control. You shall use the Work only in
+      compliance with all applicable laws, and shall not access, use,
+      export, or re-export the Work in violation of any applicable export
+      control or economic-sanctions laws or regulations.
+
+  (g) No waiver of mandatory rights. Nothing in this LICENSE excludes or
+      limits any right or remedy that cannot be excluded or limited under
+      applicable mandatory law; this LICENSE applies to the maximum extent
+      permitted by such law.
+
+  (h) Notices. Legal notices to the Author may be sent to
+      kiritex@spacie.net and are deemed given when sent.
+
+  (i) Changes to this LICENSE. The Author may update this LICENSE. Updates
+      are published in the official repository, and Hibr carries a copy;
+      if the two ever differ, the official repository's copy governs.
+      Updates take effect on the date shown in them. From that date they
+      apply to every version of the Work, except that an update does not
+      take away or limit a permission you already had for a copy you
+      obtained before it. If you do not agree to an update, you may keep
+      using copies you obtained before it under the terms you had, but you
+      may not use any version of the Work published after it. The
+      end-of-project rule in Section 8 is not an update and applies in
+      every case.
+
+  (j) Translations. The Author may publish translations of this LICENSE,
+      such as LICENSE.ar.md in Arabic. They are for convenience only. If
+      a translation differs from this English text, the English text
+      governs.
+
+  (k) Other documents. README, CONTRIBUTING, PRIVACY, THIRD_PARTY_NOTICES,
+      NOTICE, and other files in the repository explain the Work but grant
+      no rights. If any of them seems to conflict with this LICENSE about
+      your rights in the Work, this LICENSE governs.
+
+
+--------------------------------------------------------------------------------
+
+  Last updated: 2026-12-15 (effective date, Section 13(i))
+  Applies to:   every version of the Work (Section 13(i))
+  Copyright:    Kiritex  (All Rights Reserved Worldwide)
+  Contact:      kiritex@spacie.net
+  Trade name:   Kiritex
+  Site:         https://kiritex.com
+  SPDX-Id:      LicenseRef-Waraq-Source-Available
