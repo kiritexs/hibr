@@ -13,9 +13,12 @@
 //               filtered here (the site searches client-side too)
 //   - Novel:    the page renders only 30 chapters; the FULL list is the
 //               `pack_url` JSON named by [data-wor-chapters-container]'s
-//               data-manifest-url (1797 chapters for the largest novel)
-//   - Text:     .wor-reader-text-surface, minus [data-wor-decoy] and
-//               [hidden] nodes planted to poison scrapers
+//               data-manifest-url (1797 chapters for the largest novel),
+//               plus the manifest's `live_tail` of chapters newer than the
+//               pack (upstream #2529)
+//   - Text:     the schema.org Chapter's [itemprop="text"], minus
+//               [data-wor-decoy] and [hidden] nodes planted to poison
+//               scrapers
 
 const BASE = 'https://galaxynovels.com';
 const SEARCH_MANIFEST = `${BASE}/wp-content/uploads/wor-reader-cache/search/manifest.json`;
@@ -25,7 +28,7 @@ const Source = {
     id: 'galaxynovels',
     name: 'Galaxy Novels',
     lang: 'ar',
-    version: '1.0.0',
+    version: '1.1.0',
     nsfw: false,
     baseUrl: BASE,
 
@@ -134,49 +137,73 @@ const Source = {
         for (const decoy of await doc.querySelectorAll('[data-wor-decoy], [hidden]')) {
             await decoy.remove();
         }
-        const content =
-            (await doc.querySelector('.wor-reader-text-surface')) ||
-            (await doc.querySelector('article.wor-chapter-content')) ||
-            (await doc.querySelector('.wor-chapter-text')) ||
-            (await doc.querySelector('.entry-content'));
-        if (!content) throw new Error('galaxynovels: chapter content not found');
-        const html = cleanContent(await content.html());
-        const paragraphs = htmlToParagraphs(html);
-        if (paragraphs.length === 0) throw new Error('galaxynovels: empty chapter');
-        return { html: html, paragraphs: paragraphs };
+        // The body is server-rendered as the schema.org Chapter's
+        // itemprop="text". A themed wrapper can be present but empty, so take
+        // the first candidate that actually holds text.
+        for (const sel of [
+            'article[itemtype*="Chapter"] [itemprop="text"]',
+            '[itemprop="text"]',
+            '[data-wor-reader-text]',
+            '.wor-reader-text-surface',
+            'article.wor-chapter-content',
+            '.wor-chapter-text',
+            '.entry-content',
+        ]) {
+            const content = await doc.querySelector(sel);
+            if (!content) continue;
+            const html = cleanContent(await content.html());
+            const paragraphs = htmlToParagraphs(html);
+            if (paragraphs.length) return { html: html, paragraphs: paragraphs };
+        }
+        throw new Error('galaxynovels: chapter text not found (open it in the browser)');
     },
 
     // ── internals ──────────────────────────────────────────────────────
 
-    // The full list from the chapter pack; the 30 rendered rows only when
-    // there is no pack to be had.
+    // The full list: the chapter pack named by the manifest, with the
+    // manifest's `live_tail` (chapters published since the pack was built)
+    // merged over it, as the site's own reader does. Then the index URL, if
+    // the page names one; the 30 rendered rows only as a last resort.
     async _chapters(doc) {
         const box = await doc.querySelector('[data-wor-chapters-container]');
-        let packUrl = box ? (await box.attr('data-index-url')) || '' : '';
+        const indexUrl = box ? (await box.attr('data-index-url')) || '' : '';
         const manifestUrl = box ? (await box.attr('data-manifest-url')) || '' : '';
-        if (!packUrl && manifestUrl) {
+        if (manifestUrl) {
             try {
-                packUrl = (await this._json(app.utils.absoluteUrl(BASE, manifestUrl))).pack_url || '';
+                const manifest = await this._json(app.utils.absoluteUrl(BASE, manifestUrl));
+                const byId = {};
+                // Keyed by id so a live_tail entry replaces its pack entry;
+                // by URL for an entry without one, so such entries are never
+                // folded into each other.
+                const add = function (list) {
+                    for (const c of list || []) {
+                        if (!c || !c.url || typeof c.position !== 'number') continue;
+                        byId[typeof c.id === 'number' ? 'id:' + c.id : 'url:' + c.url] = c;
+                    }
+                };
+                if (manifest.pack_url) {
+                    add((await this._json(app.utils.absoluteUrl(BASE, manifest.pack_url))).chapters);
+                }
+                add(manifest.live_tail);
+                const merged = Object.keys(byId)
+                    .map(function (k) {
+                        return byId[k];
+                    })
+                    .sort(function (a, b) {
+                        return a.position - b.position;
+                    });
+                if (merged.length) return merged.map(toChapter);
             } catch (e) {
-                packUrl = '';
+                // try the index, then the rendered rows
             }
         }
-        if (packUrl) {
+        if (indexUrl) {
             try {
-                const pack = await this._json(app.utils.absoluteUrl(BASE, packUrl));
-                const out = [];
-                for (const c of pack.chapters || []) {
-                    if (!c || !c.url) continue;
-                    const label = app.utils.cleanText(c.label || '');
-                    const title = app.utils.cleanText(c.title || '');
-                    out.push({
-                        url: app.utils.absoluteUrl(BASE, c.url),
-                        name: (label + (title ? ': ' + title : '')) || `الفصل ${out.length + 1}`,
-                        chapterNumber: typeof c.position === 'number' ? c.position : out.length + 1,
-                        dateUpload: c.date_iso ? app.utils.parseDate(c.date_iso) : null,
-                    });
-                }
-                if (out.length) return out;
+                const index = await this._json(app.utils.absoluteUrl(BASE, indexUrl));
+                const out = (index.chapters || []).filter(function (c) {
+                    return c && c.url;
+                });
+                if (out.length) return out.map(toChapter);
             } catch (e) {
                 // fall through to the rendered rows
             }
@@ -197,6 +224,9 @@ const Source = {
                 dateUpload: null,
             });
         }
+        // The page lists the newest first (data-order="desc"); the app wants
+        // the oldest first.
+        if (box && (await box.attr('data-order')) === 'desc') out.reverse();
         return out;
     },
 
@@ -237,6 +267,20 @@ const Source = {
         return html;
     },
 };
+
+// A chapter from the pack / manifest / index JSON:
+// { id, position, label, title, url, date_iso }.
+function toChapter(c, i) {
+    const label = app.utils.cleanText(c.label || '');
+    const title = app.utils.cleanText(c.title || '');
+    const number = typeof c.position === 'number' ? c.position : i + 1;
+    return {
+        url: app.utils.absoluteUrl(BASE, c.url),
+        name: label + (title ? ': ' + title : '') || `الفصل ${number}`,
+        chapterNumber: number,
+        dateUpload: c.date_iso ? app.utils.parseDate(c.date_iso) : null,
+    };
+}
 
 function cleanContent(html) {
     return String(html || '')

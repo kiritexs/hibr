@@ -20,11 +20,11 @@ const CFG = {
     "id": "riwyat",
     "name": "Riwyat",
     "baseUrl": "https://cenele.com",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "nsfw": false,
     "useNewChapterEndpoint": true,
     "orderBy": "",
-    "removeSelectors": "span[style*=\"opacity: 0; position: fixed;\"], [role=\"presentation\"]"
+    "removeSelectors": "span[style*=\"opacity: 0; position: fixed;\"], [role=\"presentation\"], [inert], [data-nhv-reader-promo]"
 };
 
 const Source = {
@@ -133,7 +133,11 @@ const Source = {
         if (!author) {
             const a =
                 (await doc.querySelector('.manga-author a')) ||
-                (await doc.querySelector('.manga-authors'));
+                (await doc.querySelector('.manga-authors')) ||
+                // The NovelHub ("nhv-") theme links the author to
+                // /cont-author/<name>/ and labels nothing.
+                (await doc.querySelector('.nhv-novel-meta a[href*="cont-author"]')) ||
+                (await doc.querySelector('a[href*="cont-author"]'));
             if (a) author = app.utils.cleanText(await a.text()) || null;
         }
 

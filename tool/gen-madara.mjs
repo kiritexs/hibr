@@ -21,9 +21,13 @@ const SITES = [
     // answers `0`. Its novel page carries the full list inline, so
     // skip the new endpoint and let the template fall back.
     { id: 'hizomanga', name: 'HizoManga', baseUrl: 'https://hizomanga.net', useNewChapterEndpoint: false },
-    // Both selectors are cenele's anti-copy decoys (upstream strips the
-    // same two): an invisible fixed-position span, and presentation nodes.
-    { id: 'riwyat', name: 'Riwyat', baseUrl: 'https://cenele.com', useNewChapterEndpoint: true, removeSelectors: 'span[style*="opacity: 0; position: fixed;"], [role="presentation"]' },
+    // cenele's anti-copy decoys: an invisible fixed-position span,
+    // presentation nodes, and — since 2026-12 — a tatweel-stretched "this
+    // app steals from …" line repeated in <blockquote inert> nodes, plus the
+    // in-chapter app promo. Upstream also strips [data-nosnippet]; that would
+    // take the translator's note (aside.nhv-translator-note) with it, so not
+    // here.
+    { id: 'riwyat', name: 'Riwyat', baseUrl: 'https://cenele.com', useNewChapterEndpoint: true, removeSelectors: 'span[style*="opacity: 0; position: fixed;"], [role="presentation"], [inert], [data-nhv-reader-promo]' },
     // markazriwayat omitted: non-standard Madara (listing has no
     // .page-item-detail cards → getPopular returns empty). Re-add if its
     // card structure is reverse-engineered.
@@ -36,7 +40,7 @@ for (const site of SITES) {
         id: site.id,
         name: site.name,
         baseUrl: site.baseUrl,
-        version: '1.3.0',
+        version: '1.4.0',
         nsfw: false,
         useNewChapterEndpoint: site.useNewChapterEndpoint || false,
         orderBy: site.orderBy || '',

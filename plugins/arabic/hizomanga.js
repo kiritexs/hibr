@@ -20,7 +20,7 @@ const CFG = {
     "id": "hizomanga",
     "name": "HizoManga",
     "baseUrl": "https://hizomanga.net",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "nsfw": false,
     "useNewChapterEndpoint": false,
     "orderBy": "",
@@ -133,7 +133,11 @@ const Source = {
         if (!author) {
             const a =
                 (await doc.querySelector('.manga-author a')) ||
-                (await doc.querySelector('.manga-authors'));
+                (await doc.querySelector('.manga-authors')) ||
+                // The NovelHub ("nhv-") theme links the author to
+                // /cont-author/<name>/ and labels nothing.
+                (await doc.querySelector('.nhv-novel-meta a[href*="cont-author"]')) ||
+                (await doc.querySelector('a[href*="cont-author"]'));
             if (a) author = app.utils.cleanText(await a.text()) || null;
         }
 

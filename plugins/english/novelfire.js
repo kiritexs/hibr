@@ -22,7 +22,7 @@ const Source = {
     id: 'novelfire',
     name: 'NovelFire',
     lang: 'en',
-    version: '1.0.0',
+    version: '1.0.1',
     nsfw: false,
     baseUrl: BASE,
 
@@ -136,6 +136,14 @@ const Source = {
         }
         if (!content) throw new Error('NovelFire: chapter content not found — try again');
 
+        // Ad and support blocks the site puts inside #content: their text
+        // would read as part of the chapter (LNReader removes the same).
+        for (const x of await content.querySelectorAll(
+            'object, embed, form, button, .free-support-top, .nf-ads, [id^="pf-"]',
+        )) {
+            await x.remove();
+        }
+
         const body = cleanContent(await content.html())
             // Custom `nf…` elements are injected decoys, never prose.
             .replace(/<(nf[a-z0-9-]{3,})\b[^>]*>[\s\S]*?<\/\1>/gi, '')
@@ -237,6 +245,13 @@ const Source = {
         const t = html.match(/<title>([\s\S]*?)<\/title>/i);
         const pageTitle = t ? app.utils.cleanText(t[1]) : '';
         if (pageTitle === 'Just a moment...') throw new Error('__CLOUDFLARE_CHALLENGE__ ' + url);
+        // Cloudflare's own error page ("novelfire.net | 522: Connection timed
+        // out") when the site behind it is down. It parses as an empty list,
+        // which read as "no results" — say what happened instead.
+        const down = pageTitle.match(/\|\s*(5\d\d):/);
+        if (down) {
+            throw new Error(`NovelFire is not responding (error ${down[1]}) — try again later`);
+        }
         if (/You are being rate limited/i.test(html.slice(0, 2000))) {
             throw new Error('NovelFire is rate limiting requests — wait a moment and try again');
         }

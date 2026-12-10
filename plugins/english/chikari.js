@@ -2,11 +2,13 @@
 // says it has "merged into chikari.moe". Read entirely through JSON.
 //
 // Ported from LNReader's `plugins/english/chikari.ts` to this app's host
-// API. Verified live 2026-10-25 (no Cloudflare challenge for any UA).
+// API. Verified live 2026-10-25. Since 2026-12 Cloudflare challenges every
+// request; the app hands that to its own browser for the user to pass.
 //
-//   - Listing:  /api/novels?sort=<popular|updated|…>&limit=60&offset=N
+//   - Listing:  /api/series?type=novel&sort=<popular|updated|…>&limit=60&offset=N
+//               (was /api/novels?… until 2026-11, upstream #2810)
 //               → { items[{ slug, title, cover_url, is_nsfw }], total }
-//   - Search:   /api/novels?sort=popular&q=<q>&limit=60&offset=N
+//   - Search:   /api/series?type=novel&sort=popular&q=<q>&limit=60&offset=N
 //   - Novel:    /api/novels/<slug>
 //   - Chapters: /api/novels/<slug>/chapters?order=asc&limit=500&offset=N
 //               (the server clamps `limit` to 500)
@@ -27,7 +29,7 @@ const Source = {
     id: 'chikari',
     name: 'Chikari',
     lang: 'en',
-    version: '1.0.0',
+    version: '1.0.1',
     nsfw: false,
     baseUrl: BASE,
 
@@ -146,7 +148,7 @@ const Source = {
 
     async _list(query, page) {
         const res = await this._json(
-            `${BASE}/api/novels?${query}&limit=${PAGE}&offset=${(page - 1) * PAGE}`,
+            `${BASE}/api/series?type=novel&${query}&limit=${PAGE}&offset=${(page - 1) * PAGE}`,
         );
         const out = [];
         for (const item of (res && res.items) || []) {

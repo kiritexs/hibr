@@ -11,7 +11,8 @@ Ported from [LNReader-plugins](https://github.com/LNReader/lnreader-plugins)
 to this app's host API, and re-verified against the live sites. Every
 plugin below was last run end to end — listing, page 2, latest, search,
 novel details, first and last chapter — through the app's own engine on
-**2026-10-25** (see *Verifying a plugin*).
+**2026-12-10** (see *Verifying a plugin*); the status column is what
+that run found.
 
 ## Arabic
 
@@ -20,12 +21,12 @@ novel details, first and last chapter — through the app's own engine on
 | `rewayatclub` | rewayat.club | JSON API | ✅ browse + search + filters + read; whole chapter list in one request. **Recommended.** |
 | `kolnovel` | kolnovel.com | site JSON API | ✅ browse + search + read, all chapters, **no login needed** (2.0 — the site's redesign broke 1.x). |
 | `mtlarabic` | mtlarabic.com | JSON islands | ✅ browse + search + filters + read; whole chapter list in one request. |
-| `galaxynovels` | galaxynovels.com | WordPress + JSON packs | ✅ browse + search + read; full chapter list. |
+| `galaxynovels` | galaxynovels.com | WordPress + JSON packs | ✅ browse + search + read; full chapter list, newest chapters included. |
 | `arnovel` | ar-no.com | Madara | ✅ browse + search + read. |
-| `riwyat` | cenele.com | Madara (NovelHub) | ✅ browse + search + read. |
-| `hizomanga` | hizomanga.net | Madara | ✅ browse + search + read. |
+| `riwyat` | cenele.com | Madara (NovelHub) | ✅ browse + search + read; the site's in-chapter "this app steals…" decoys and app promo are stripped. |
+| `hizomanga` | hizomanga.net | Madara | ❌ Cloudflare now blocks the app outright ("you have been blocked"), since 2026-12. |
 | `sunovels` | sunovels.com | scrape | ✅ browse + search + read. App-only chapters are marked 🔒 and refused with a clear message. |
-| `seanovel` | seanovel.org (بحر الروايات) | JSON API + RSC | ✅ browse + search + filters (origin, order) + read; whole chapter list in one request. |
+| `seanovel` | seanovel.org (بحر الروايات) | JSON API + RSC | ❌ the site has been emptied ("قريباً") and its API lists no novels, since 2026-12. The plugin is kept for when it returns. |
 | `azorafly` | azorafly.com (Azora Manga) | JSON API | ✅ novels only. Browse + search (Arabic titles too) + filters + read, every chapter; locked chapters marked 🔒. |
 | `mknov` | mknov.com (مملكة الروايات) | JSON API + font cipher | ✅ browse + search + filters + read. The site enciphers chapter text behind 19 rotating fonts; the plugin deciphers it, checks the result reads as Arabic, and refetches when it does not. |
 | `rewayatfans` | rewayatfans.com | WordPress | ✅ browse + search (Arabic or English title) + read. |
@@ -42,10 +43,10 @@ azorafly.com, which `azorafly` covers.
 
 | id | source | how it reads | status |
 |---|---|---|---|
-| `royalroad` | royalroad.com | HTML + inline JSON | ✅ browse + search + order-by + read; author notes kept, locked chapters marked, anti-theft text stripped. ⚑ |
-| `novelfire` | novelfire.net | HTML + DataTables JSON | ✅ browse + search + filters + read; whole chapter list in one request. |
+| `royalroad` | royalroad.com | HTML + inline JSON | ⚠️ Cloudflare now challenges every request (2026-12). Untested past the check: pass it in the app's browser when asked. When it gets through: browse + search + order-by + read; author notes kept, locked chapters marked, anti-theft text stripped. ⚑ |
+| `novelfire` | novelfire.net | HTML + DataTables JSON | ⚠️ the site was down on 2026-12-10 (Cloudflare 522, reported as such); last read end to end 2026-10-25: browse + search + filters + read; whole chapter list in one request. |
 | `novelbuddy` | novelbuddy.me | JSON API | ✅ browse + search + sort + read. |
-| `chikari` | chikari.moe (ex-LightNovelWorld) | JSON API | ✅ browse + search + sort + read; early-access chapters reported as locked. |
+| `chikari` | chikari.moe (ex-LightNovelWorld) | JSON API | ⚠️ Cloudflare now challenges every request (2026-12), so the new `/api/series` listing (upstream's fix) is unverified here. When it gets through: browse + search + sort + read; early-access chapters reported as locked. |
 | `freewebnovel` | freewebnovel.com | HTML + chapter API | ✅ browse + search + read; look-alike-letter watermark stripped. ⚑ |
 | `readnovelfull` | readnovelfull.com | HTML | ✅ browse + search + read; whole chapter list in one request. |
 | `novelfull` | novelfull.com | HTML | ✅ browse + search + read; whole chapter list in one request. ⚑ |
@@ -95,17 +96,36 @@ regex flagged if it appears in a chapter's text — use it for watermarks.
 
 ## How to use it
 
-1. Push this folder to a public Git host (e.g. GitHub).
-2. Get the **raw** URL of `index.min.json`, e.g.
-   `https://raw.githubusercontent.com/<you>/novel-plugins/main/index.min.json`.
-3. In the app: **Browse → Extensions → Add repo**, paste that URL.
-4. The sources appear under **Available** — tap **Install**.
+In Waraq: **Browse → Extensions → Add repo**, and paste
 
-The manifest's `codeUrl`s and `iconUrl`s are relative, so they resolve
-against the `index.min.json` URL automatically. On install the app
-sha256-verifies each `*.js` against the `checksum` in the manifest — keep
-`.gitattributes` (LF) so the bytes, and therefore the hash, stay stable.
-Icons are LNReader's own, from `public/static/` in their repo.
+```
+https://raw.githubusercontent.com/kiritexs/hibr/main/index.min.json
+```
+
+The sources appear under **Available** — tap **Install**.
+
+A fork works the same way: push it to any public Git host and add the
+**raw** URL of its `index.min.json`. The manifest's `codeUrl`s and
+`iconUrl`s are relative, so they resolve against that URL automatically.
+On install the app sha256-verifies each `*.js` against the `checksum` in
+the manifest — keep `.gitattributes` (LF) so the bytes, and therefore the
+hash, stay stable.
+
+## Disclaimer
+
+Hibr hosts no novels. Each plugin only tells the app how to read a public
+website; the text comes from that site, and the site answers for it. Hibr
+is not affiliated with any of these sites, and a source is listed here only
+for as long as it works. If you own a site and want its plugin removed,
+open an issue.
+
+## Credits and licence
+
+Most plugins are ported from
+[LNReader-plugins](https://github.com/LNReader/lnreader-plugins) (MIT,
+© 2021 Rajarshee Chatterjee) and the icons are LNReader's own, from
+`public/static/` in their repo. Hibr is MIT-licensed too — see
+[LICENSE](LICENSE).
 
 ## Updating a plugin
 

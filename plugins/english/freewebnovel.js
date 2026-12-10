@@ -36,7 +36,7 @@ const Source = {
     id: 'freewebnovel',
     name: 'FreeWebNovel',
     lang: 'en',
-    version: '1.0.0',
+    version: '1.0.1',
     nsfw: false,
     baseUrl: BASE,
 
@@ -110,7 +110,9 @@ const Source = {
         const doc = await app.parseHtml(await this._fetch(url));
         const content = await doc.querySelector('#article');
         if (!content) throw new Error('FreeWebNovel: chapter content not found');
-        for (const junk of await content.querySelectorAll('.reader-ad-skip, script, style, ins')) {
+        for (const junk of await content.querySelectorAll(
+            '.reader-ad-skip, .fnw-content-state, .pubadx-slot, script, style, ins',
+        )) {
             await junk.remove();
         }
         const html = cleanContent(await content.html()).replace(WATERMARK, '');

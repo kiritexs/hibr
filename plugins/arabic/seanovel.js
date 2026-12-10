@@ -23,7 +23,7 @@ const Source = {
     id: 'seanovel',
     name: 'بحر الروايات',
     lang: 'ar',
-    version: '1.0.0',
+    version: '1.0.1',
     nsfw: false,
     baseUrl: BASE,
 
@@ -157,6 +157,13 @@ const Source = {
 
     async _all() {
         const list = await this._json(`${BASE}/api/novels`);
+        // Every list here is filtered from the whole catalogue, so an empty
+        // catalogue is the site having no novels — not "no results". Since
+        // 2026-12 the site shows only "قريباً" (coming soon) and the API
+        // answers []; say so instead of showing an empty list.
+        if (Array.isArray(list) && list.length === 0) {
+            throw new Error('بحر الروايات لا يعرض أي رواية حالياً (الموقع يقول: قريباً). جرّب لاحقاً.');
+        }
         return Array.isArray(list) ? list : [];
     },
 
@@ -223,35 +230,21 @@ function coverUrl(slug) {
 }
 
 // The `initialParagraphs` array out of the joined RSC payload: find the
-// key, take the bracket-balanced array after it, and parse it (its quotes
-// arrive escaped one level deep).
+// key, take the bracket-balanced array after it, and parse it.
+//
+// The scan skips string literals: translated chapters quote things like
+// "انظر [ملاحظة]" often enough that a bare depth counter cut ~4% of
+// chapters short at a bracket inside a paragraph, and the slice then failed
+// to parse (LNReader found the same, upstream #2583). Should the array ever
+// arrive with its quotes escaped one level deep, the string-aware scan finds
+// no end; the bare counter and an unescape are the fallback.
 function initialParagraphs(payload) {
     const at = payload.indexOf('initialParagraphs');
     if (at < 0) return [];
     const start = payload.indexOf('[', at);
     if (start < 0) return [];
-    let depth = 0;
-    let end = -1;
-    for (let i = start; i < payload.length; i++) {
-        const ch = payload[i];
-        if (ch === '[') depth++;
-        else if (ch === ']' && --depth === 0) {
-            end = i + 1;
-            break;
-        }
-    }
-    if (end < 0) return [];
-    const raw = payload.substring(start, end);
-    let list;
-    try {
-        list = JSON.parse(raw);
-    } catch (e) {
-        try {
-            list = JSON.parse(raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\'));
-        } catch (e2) {
-            return [];
-        }
-    }
+    let list = parseSlice(payload, start, true, false);
+    if (!list) list = parseSlice(payload, start, false, true);
     return (Array.isArray(list) ? list : [])
         .filter(function (p) {
             return typeof p === 'string' && p.trim();
@@ -259,6 +252,36 @@ function initialParagraphs(payload) {
         .map(function (p) {
             return p.trim();
         });
+}
+
+// The JSON value that opens at `start`, parsed — or null. `skipStrings`
+// ignores brackets inside string literals; `unescape` undoes one level of
+// quote escaping before parsing.
+function parseSlice(payload, start, skipStrings, unescape) {
+    let depth = 0;
+    let inString = false;
+    for (let i = start; i < payload.length; i++) {
+        const ch = payload[i];
+        if (inString) {
+            if (ch === '\\') i++;
+            else if (ch === '"') inString = false;
+            continue;
+        }
+        const open = ch === '[' || (skipStrings && ch === '{');
+        const close = ch === ']' || (skipStrings && ch === '}');
+        if (skipStrings && ch === '"') inString = true;
+        else if (open) depth++;
+        else if (close && --depth === 0) {
+            let raw = payload.substring(start, i + 1);
+            if (unescape) raw = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+            try {
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+    }
+    return null;
 }
 
 function escapeHtml(s) {
