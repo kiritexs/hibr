@@ -32,7 +32,7 @@ that run found.
 | `rewayatfans` | rewayatfans.com | WordPress | ✅ browse + search (Arabic or English title) + read. |
 | `rewayahfans` | rewayahfans.net | WordPress | ✅ browse + search + read. Sister site of rewayatfans, same plugin template. |
 | `dilartube` | golden.rest (dilar.tube) | JSON API | ⚠️ read works; listing is sparse (manga-first site) and **search is dead on the site**. |
-| `novelsparadise` | novelsparadise.site | LightNovelWP | ❌ hard Cloudflare challenge (managed); unusable in-app. |
+| `novelsparadise` | novelsparadise.site (/np-light) | custom reader | ✅ browse + search + read, rewritten for the site's new /np-light reader (2026-12, tested on Android). If Cloudflare challenges a request it cannot be solved in-app — the site blocks the app's WebView. |
 
 Omitted: `novel4up` (domain now spam), `olaoe` (JS cookie interstitial),
 `markazriwayat` ("Coming Soon"), `freekolnovel` (redirects to kolnovel —

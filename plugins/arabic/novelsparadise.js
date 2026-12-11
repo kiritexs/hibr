@@ -1,78 +1,76 @@
 // Novels Paradise (جنة الروايات) — Arabic novel source
-// (https://novelsparadise.site).
+// (https://novelsparadise.site/np-light/).
 //
-// LightNovelWP WordPress theme — IDENTICAL structure to the bundled
-// kolnovel plugin, so this is the same logic with a different baseUrl.
-// LNReader config: multisrc/lightnovelwp/sources.json → novelsparadise
-// (lang Arabic, reverseChapters true).
+// The site left WordPress (the LightNovelWP theme kolnovel uses) for its
+// own "Novels Paradise lightweight reader" under /np-light/. Every old
+// /series/ URL now answers with the site's 404 page — whose only linked
+// image is the header logo, which the 1.x "any link wrapping an image"
+// fallback turned into ONE fake novel named after the site.
 //
-// Theme layout:
-//   - Listing:        /series/?page=N&order={popular|latest}
-//   - Search:         /page/N/?s=<query>
-//   - Novel pages:    /series/<slug>/  (linked from listing cards)
-//   - Chapter pages:  /<chapter-slug>/ (linked from .eplister rows)
+// Layout, read from pages saved in a browser on 2026-12-11:
+//   - Lists:   /np-light/series-list/?order={popular|updated}&page=N
+//              (the site also has latest, chapters, az, za, rating)
+//   - Search:  /np-light/search/?q=<query>&page=N
+//   - Cards:   article.series-card > a.series-card-main, cover <img> and
+//              title <h2> inside. Only these count: the sidebar's popular
+//              widget links novels too, and a favourites card exists only
+//              as a string inside a <script>.
+//   - Novel:   /np-light/series/<slug>/ — h1, img.series-cover-poster,
+//              .tag-list a (genres), dl.series-info-list (المؤلف), the
+//              favourite button's data-series-status, section.description
+//              (.description-full is the whole synopsis, hidden), and EVERY
+//              chapter as a.chapter-row, newest first.
+//   - Chapter: /np-light/series/<slug>/chapter-N/
 //
-// Cloudflare-fronted; _safeFetch detects an active challenge and asks the
-// user to solve it. Lists newest-first; we reverse so chapter 1 sorts first.
+// Cloudflare fronts the site. The app itself tells a solvable challenge
+// from a hard block; _safeFetch only refuses an interstitial that arrives
+// as page content. This site's WAF refuses in-app WebViews, so a page it
+// challenges stays unreadable in-app.
+
+const ROOT = '/np-light';
 
 const Source = {
     id: 'novelsparadise',
     name: 'Novels Paradise',
     lang: 'ar',
-    version: '1.0.1',
+    version: '2.0.1',
     nsfw: false,
     baseUrl: 'https://novelsparadise.site',
 
     async getPopular(page) {
-        const html = await this._safeFetch(
-            `${this.baseUrl}/series/?page=${page}&order=popular`,
+        return this._list(
+            `${this.baseUrl}${ROOT}/series-list/?order=popular&page=${page}`,
+            page === 1,
         );
-        return this._parseList(html);
     },
 
     async getLatest(page) {
-        const html = await this._safeFetch(
-            `${this.baseUrl}/series/?page=${page}&order=latest`,
+        return this._list(
+            `${this.baseUrl}${ROOT}/series-list/?order=updated&page=${page}`,
+            page === 1,
         );
-        return this._parseList(html);
     },
 
     async search(query, page) {
-        const html = await this._safeFetch(
-            `${this.baseUrl}/page/${page}/?s=${encodeURIComponent(query)}`,
+        // A search can honestly find nothing.
+        return this._list(
+            `${this.baseUrl}${ROOT}/search/?q=${encodeURIComponent(query)}&page=${page}`,
+            false,
         );
-        return this._parseList(html);
     },
 
-    // LNReader's safeFecth equivalent — detects Cloudflare / captcha
-    // pages by inspecting the response's <title> and throws a clear
-    // error instead of silently returning garbage data.
+    // Fetches a page, refusing a Cloudflare interstitial served as content.
+    //
+    // Errors from app.request pass through untouched. The app returns the
+    // body for any HTTP status, so what does throw is already classified
+    // — a solvable challenge (__CLOUDFLARE_CHALLENGE__), a hard block
+    // (__CLOUDFLARE_BLOCKED__, this site's usual answer to the app's
+    // WebView), no connection, a blocked redirect. 1.x relabelled all of
+    // them as a challenge, offering a Solve button that could not work.
     async _safeFetch(url) {
-        // novelsparadise serves a Cloudflare interstitial on chapter +
-        // search pages (HTTP 403 "Just a moment"); listing + novel pages
-        // are open. A challenge can surface EITHER as a thrown DioException
-        // OR as a 200/403 body whose <title> is the interstitial. In both
-        // cases throw the app's Cloudflare marker so the host routes to the
-        // "Solve Cloudflare" flow (after solving, cf_clearance persists for
-        // this host and requests succeed).
-        let html;
-        try {
-            html = await app.request(url);
-        } catch (e) {
-            const msg = (e && e.message) || String(e);
-            // A genuine connectivity failure → rethrow so the host shows
-            // the "no internet" message, not the Cloudflare flow.
-            if (/socket|connection|timed?\s*out|host lookup|network/i.test(msg)) {
-                throw e;
-            }
-            // Otherwise (403 / "bad response" / blocked) treat as the
-            // Cloudflare challenge this site is known to serve.
-            throw new Error('__CLOUDFLARE_CHALLENGE__ ' + url);
-        }
+        const html = await app.request(url);
         const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
-        const pageTitle = titleMatch
-            ? app.utils.cleanText(titleMatch[1])
-            : '';
+        const pageTitle = titleMatch ? app.utils.cleanText(titleMatch[1]) : '';
         const blocked = [
             'Bot Verification',
             'You are being redirected...',
@@ -86,189 +84,127 @@ const Source = {
         return html;
     },
 
+    // One page of novel cards. A first page of Popular/Latest with no
+    // cards is a layout this plugin no longer understands — say so,
+    // rather than show an empty source as if the site had no novels.
+    async _list(url, mustHaveNovels) {
+        const html = await this._safeFetch(url);
+        const doc = await app.parseHtml(html);
+        const items = [];
+        const seen = {};
+        for (const card of await doc.querySelectorAll(
+            'article.series-card a.series-card-main',
+        )) {
+            const href = await card.attr('href');
+            if (!href) continue;
+            const novelUrl = app.utils.absoluteUrl(url, href);
+            if (seen[novelUrl]) continue;
+            const titleEl = await card.querySelector('h2');
+            const img = await card.querySelector('img');
+            let title = titleEl ? app.utils.cleanText(await titleEl.text()) : '';
+            if (!title && img) {
+                title = app.utils.cleanText((await img.attr('alt')) || '');
+            }
+            if (!title) continue;
+            seen[novelUrl] = true;
+            const src = img
+                ? (await img.attr('data-src')) || (await img.attr('src')) || ''
+                : '';
+            items.push({
+                url: novelUrl,
+                title: title,
+                coverUrl: src ? app.utils.absoluteUrl(url, src) : null,
+            });
+        }
+        if (items.length === 0 && mustHaveNovels) {
+            throw new Error(
+                'novelsparadise: لم يُعثر على روايات في الصفحة — ربما تغيّر تصميم الموقع.',
+            );
+        }
+        return items;
+    },
+
     async getNovelDetails(novelUrl) {
         const html = await this._safeFetch(novelUrl);
         const doc = await app.parseHtml(html);
 
-        // Title + cover. LNReader's `parseNovel` pulls both off the
-        // same `.ts-post-image` img (title attr + src/data-src). When
-        // that img is absent or its title attr is empty, fall back to
-        // the heading + a separate cover selector.
-        let title = '';
-        let coverUrl = null;
-        const coverEl = await doc.querySelector('img.ts-post-image');
-        if (coverEl) {
-            title = app.utils.cleanText((await coverEl.attr('title')) || '');
-            const src =
-                (await coverEl.attr('data-src')) ||
-                (await coverEl.attr('data-lazy-src')) ||
-                (await coverEl.attr('src')) ||
-                '';
-            coverUrl = src ? app.utils.absoluteUrl(this.baseUrl, src) : null;
-        }
-        // Title fallbacks (in order): h1.entry-title → .ts-breadcrumb
-        // last item → og:title meta → document <title>.
-        if (!title) {
-            const h1 = await doc.querySelector('h1.entry-title');
-            if (h1) title = app.utils.cleanText(await h1.text());
-        }
-        if (!title) {
-            const ogTitle = await doc.querySelector(
-                'meta[property="og:title"]',
+        // The site answers a missing novel (and every old /series/ URL)
+        // with its 404 page, as HTTP content. That page has an <h1> too;
+        // read as a novel, a library update would wipe the saved author,
+        // synopsis, status and genres. Only a page with the novel layout
+        // counts.
+        const isNovelPage =
+            (await doc.querySelector('section.chapter-list')) ||
+            (await doc.querySelector('img.series-cover-poster'));
+        if (!isNovelPage) {
+            throw new Error(
+                'novelsparadise: لم يُعثر على الرواية — ربما حُذفت أو تغيّر رابطها.',
             );
-            if (ogTitle) {
-                title = app.utils.cleanText(
-                    (await ogTitle.attr('content')) || '',
-                );
-            }
         }
+
+        const h1 = await doc.querySelector('h1');
+        let title = h1 ? app.utils.cleanText(await h1.text()) : '';
+        if (!title) title = await this._meta(doc, 'og:title');
         if (!title) {
-            const docTitle = await doc.querySelector('title');
-            if (docTitle) {
-                // Document title is usually "Novel Name - Site Name".
-                // Strip the trailing site suffix if present.
-                let raw = app.utils.cleanText(await docTitle.text());
-                const sep = raw.lastIndexOf(' - ');
-                if (sep > 0) raw = raw.substring(0, sep);
-                title = raw;
-            }
-        }
-        // Cover fallback if the .ts-post-image path failed: og:image.
-        if (!coverUrl) {
-            const ogImg = await doc.querySelector('meta[property="og:image"]');
-            if (ogImg) {
-                const src = (await ogImg.attr('content')) || '';
-                coverUrl = src
-                    ? app.utils.absoluteUrl(this.baseUrl, src)
-                    : null;
-            }
+            throw new Error(
+                'novelsparadise: لم يُعثر على الرواية — ربما تغيّر تصميم الموقع.',
+            );
         }
 
-        // Genres — .genxed / .sertogenre contain anchor tags.
+        let coverUrl = null;
+        const poster = await doc.querySelector('img.series-cover-poster');
+        const posterSrc = poster
+            ? (await poster.attr('data-src')) || (await poster.attr('src'))
+            : null;
+        const coverSrc = posterSrc || (await this._meta(doc, 'og:image'));
+        if (coverSrc) coverUrl = app.utils.absoluteUrl(novelUrl, coverSrc);
+
         const genres = [];
-        const genreEls = await doc.querySelectorAll(
-            '.genxed a, .sertogenre a',
-        );
-        for (const el of genreEls) {
-            const text = app.utils.cleanText(await el.text());
-            if (text) genres.push(text);
+        for (const a of await doc.querySelectorAll('.tag-list a')) {
+            const g = app.utils.cleanText(await a.text());
+            if (g && genres.indexOf(g) === -1) genres.push(g);
         }
 
-        // Description — prefer itemprop=description, fall back to
-        // .entry-content. We pull the innerHTML (not .text()) so we
-        // can replicate LNReader's "depth-1 only" summary parse:
-        // strip <script>/<style> + nested <div> subtrees, which hold
-        // the ad scripts (window.pubfuturetag), site branding
-        // (ko*lno*vel), and "read only on our site" watermarks. Plain
-        // .text() would slurp all of that in.
+        // The info list is <div><dt>label</dt><dd>value</dd></div> rows.
+        let author = null;
+        for (const row of await doc.querySelectorAll('dl.series-info-list > div')) {
+            const dt = await row.querySelector('dt');
+            const dd = await row.querySelector('dd');
+            if (!dt || !dd) continue;
+            const label = app.utils.cleanText(await dt.text());
+            if (label.indexOf('المؤلف') !== -1 || /author/i.test(label)) {
+                author = app.utils.cleanText(await dd.text()) || null;
+            }
+        }
+
+        // The favourite button carries the status in English ("Ongoing").
+        let status = 'unknown';
+        const fav = await doc.querySelector('[data-series-status]');
+        const statusText = (
+            (fav && (await fav.attr('data-series-status'))) ||
+            ''
+        ).toLowerCase();
+        if (/complet|finished|مكتمل/.test(statusText)) status = 'completed';
+        else if (/ongoing|مستمر/.test(statusText)) status = 'ongoing';
+        else if (/hiatus|pause|متوقف/.test(statusText)) status = 'hiatus';
+
+        // The whole synopsis is in .description-full (hidden behind "show
+        // more"); .description-short is its first few paragraphs.
         let description = null;
         const descEl =
-            (await doc.querySelector('div[itemprop="description"]')) ||
-            (await doc.querySelector('.entry-content'));
+            (await doc.querySelector('section.description .description-full')) ||
+            (await doc.querySelector('section.description .description-short'));
         if (descEl) {
-            // Strip junk descendants and read the prose in a SINGLE
-            // host call: text({exclude}) removes matching descendants
-            // in-memory (Dart/package:html) then returns the remaining
-            // text. Excluding all descendant <div> mirrors LNReader's
-            // "depth-1 only" summary read — kolnovel synopsis sits in
-            // direct text / <p>, never a nested div; the ad scripts
-            // (window.pubfuturetag), injected <style>, and branding /
-            // "read only on our site" watermarks all live in nested
-            // <div>/<script>. Doing this as one call (not N per-node
-            // removes) is what keeps novels whose .entry-content wraps
-            // the whole page body from freezing on open.
-            description = app.utils.cleanText(
-                await descEl.text({
-                    exclude:
-                        'script, style, ins, iframe, noscript, .code-block, div',
-                }),
-            );
-        }
-
-        // Author + Status — both live inside .spe / .sertostat info boxes.
-        // Each label/value pair is a <span>; the leading text-node holds
-        // the label (with a trailing colon).
-        let author = null;
-        let status = 'unknown';
-        const infoSpans = await doc.querySelectorAll(
-            '.spe span, .sertostat span',
-        );
-        for (const span of infoSpans) {
-            const raw = (await span.text()).trim();
-            const lower = raw.toLowerCase();
-            if (raw.includes('الكاتب') || lower.includes('author')) {
-                const aEl = await span.querySelector('a');
-                author = aEl
-                    ? app.utils.cleanText(await aEl.text())
-                    : app.utils.cleanText(raw.replace(/^[^:：]*[:：]\s*/, ''));
+            const parts = [];
+            for (const p of await descEl.querySelectorAll('h2, h3, p')) {
+                const t = app.utils.cleanText(await p.text());
+                if (t) parts.push(t);
             }
-            if (raw.includes('الحالة') || lower.includes('status')) {
-                if (raw.includes('مكتملة') || lower.includes('completed')) {
-                    status = 'completed';
-                } else if (
-                    raw.includes('مستمرة') ||
-                    lower.includes('ongoing')
-                ) {
-                    status = 'ongoing';
-                } else if (
-                    raw.includes('متوقفة') ||
-                    lower.includes('hiatus')
-                ) {
-                    status = 'hiatus';
-                }
-            }
+            description =
+                parts.length > 0
+                    ? parts.join('\n\n')
+                    : app.utils.cleanText(await descEl.text()) || null;
         }
-        // Fallback: scan the whole .sertostat block for status keywords if
-        // we couldn't pick them up from labelled spans.
-        if (status === 'unknown') {
-            const statBlock = await doc.querySelector('.sertostat');
-            if (statBlock) {
-                const t = (await statBlock.text()).toLowerCase();
-                if (t.includes('مكتملة') || t.includes('completed')) {
-                    status = 'completed';
-                } else if (t.includes('مستمرة') || t.includes('ongoing')) {
-                    status = 'ongoing';
-                } else if (t.includes('متوقفة') || t.includes('hiatus')) {
-                    status = 'hiatus';
-                }
-            }
-        }
-
-        // Chapters — parse from the RAW page HTML, NOT app.parseHtml's
-        // DOM. app.parseHtml is backed by Dart's `package:html`, whose
-        // strict tree construction mis-nests very long chapter lists and
-        // silently drops most <li> — capping the count far below the real
-        // total (e.g. 368 of 2000+). LNReader streams the raw HTML; we do
-        // the equivalent with a scoped regex over the eplister region.
-        // (The full page is already in `html`, intact — title/cover above
-        // prove the response wasn't truncated.) Fall back to the DOM path
-        // only if the raw parse somehow finds nothing.
-        let chapters = this._parseChapters(
-            this._extractChapterListHtml(html),
-            title,
-        );
-        if (chapters.length === 0) {
-            const eplisterEl =
-                (await doc.querySelector('.eplister')) ||
-                (await doc.querySelector('#chapterlist')) ||
-                (await doc.querySelector('.bxcl'));
-            chapters = this._parseChapters(
-                eplisterEl ? await eplisterEl.html() : '',
-                title,
-            );
-        }
-        // Dedup by URL — defensive against a volume wrapper that nests or
-        // repeats the `eplister` class. Keeps the first occurrence so
-        // page order is preserved.
-        const seenUrls = {};
-        chapters = chapters.filter(function (c) {
-            if (!c.url || seenUrls[c.url]) return false;
-            seenUrls[c.url] = true;
-            return true;
-        });
-        // kolnovel lists chapters newest-first — reverse so the reader
-        // gets them in reading order (chapter 1 at index 0).
-        chapters.reverse();
 
         return {
             title: title,
@@ -277,291 +213,136 @@ const Source = {
             coverUrl: coverUrl,
             status: status,
             genres: genres,
-            chapters: chapters,
+            chapters: this._parseChapters(html, novelUrl),
         };
     },
 
-    async getChapter(chapterUrl) {
-        const html = await this._safeFetch(chapterUrl);
-        const doc = await app.parseHtml(html);
-
-        // Anti-scraping cleanup with the REAL parser (package:html via
-        // app.parseHtml), not regex. Mirrors LNReader's kolnovel
-        // customJs but more robust — proper DOM, no fragile string
-        // matching. Runs in the worker isolate, so even ~50 host calls
-        // never touch the UI thread.
-        //
-        //   1. The inline `<article> <style>` block names the CSS
-        //      classes used to hide injected junk paragraphs. Collect
-        //      those class names (regex on CSS text is fine — CSS
-        //      selectors are regular; it's HTML structure you can't
-        //      regex). LNReader does the exact same `\.\w+(?=\s*[,{])`.
-        //   2. Remove every <p> carrying one of those classes, plus
-        //      ad/script wrappers, from the chapter body.
-        //   3. Read the surviving <p> text — clean synopsis prose.
-
-        // The chapter body container. Newer kolnovel uses `.epcontent`;
-        // fall back to `.entry-content` then the whole document.
-        const content =
-            (await doc.querySelector('.epcontent')) ||
-            (await doc.querySelector('.entry-content')) ||
-            doc;
-
-        // 1. Hidden-junk classes from inline <article> <style>.
-        const classNames = [];
-        const styleEls = await doc.querySelectorAll('article style, .epcontent style');
-        for (const styleEl of styleEls) {
-            const css = await styleEl.text();
-            const matches = css.match(/\.\w+(?=\s*[,{])/g) || [];
-            for (let i = 0; i < matches.length; i++) {
-                const cls = matches[i].slice(1); // strip leading dot
-                if (classNames.indexOf(cls) === -1) classNames.push(cls);
-            }
-        }
-
-        // 2. Remove matching <p> + ad/script blocks from the body.
-        if (classNames.length > 0) {
-            const selector = classNames.map((c) => 'p.' + c).join(', ');
-            const junkPs = await content.querySelectorAll(selector);
-            for (const el of junkPs) {
-                await el.remove();
-            }
-        }
-        const ads = await content.querySelectorAll(
-            '.code-block, script, style, ins, iframe, noscript',
+    // Every a.chapter-row in the chapter list, in reading order. Read off
+    // the raw HTML rather than the DOM: a long novel lists ~1000 rows, and
+    // four bridge calls per row is thousands of round trips for what one
+    // regular-shaped tag says outright.
+    _parseChapters(html, novelUrl) {
+        const start = html.search(
+            /<section\b[^>]*\bclass\s*=\s*["'][^"']*\bchapter-list\b/i,
         );
-        for (const el of ads) {
-            await el.remove();
-        }
+        if (start === -1) return [];
+        const end = html.indexOf('</section>', start);
+        const region = html.slice(start, end === -1 ? html.length : end);
 
-        // 3. Extract the surviving paragraphs.
-        const paragraphs = [];
-        const pEls = await content.querySelectorAll('p');
-        for (const p of pEls) {
-            const text = app.utils.cleanText(await p.text());
-            if (text) paragraphs.push(text);
-        }
-        // `html` is deliberately NOT sent for this source.
-        //
-        // The loop above keeps only <p>, which is what upstream does too.
-        // `content.html()` would hand the app the whole container — the
-        // bottom nav, the "you may also like" block, and the chapter
-        // <select>, which on a long novel collapses its entire chapter
-        // list into a single paragraph. The app PREFERS `html` when it is
-        // present, so sending it would replace this curated text with
-        // that, on every chapter, to gain images in the rare chapter that
-        // has one. That needs a reconstruction from the surviving <p>
-        // plus images, verified against real markup — not a guess.
-        return { paragraphs: paragraphs };
-    },
-
-    // Internal — list-page parser. Regex-only (no DOM host calls per
-    // card — a page has ~30 cards and each DOM round trip adds up).
-    //
-    // We match the *novel-page anchors* directly (href contains the
-    // series path) rather than depending on an <article> wrapper.
-    // This fixes two real-world bugs:
-    //   - Cards aren't always wrapped in <article>.
-    //   - Each card has MULTIPLE anchors (cover/title link + a
-    //     latest-chapter sublink). The chapter sublink doesn't point
-    //     at /series/, so filtering on the series path picks the
-    //     correct novel link every time.
-    // Anchors can't legally nest, so `([\s\S]*?)</a>` bounds each
-    // card link correctly.
-    _parseList(html) {
-        const items = this._parseListByAnchors(html, '/series/');
-        // Fallback: if the site ever drops the /series/ path segment,
-        // retry with a looser "any anchor wrapping an <img>" match so
-        // we still surface something instead of an empty grid.
-        if (items.length > 0) return items;
-        return this._parseListByAnchors(html, null);
-    },
-
-    _parseListByAnchors(html, requirePathSegment) {
-        const items = [];
-        const seen = {};
-        const anchorRe =
-            /<a\b([^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*)>([\s\S]*?)<\/a>/gi;
-        let m;
-        while ((m = anchorRe.exec(html)) !== null) {
-            const openAttrs = m[1];
-            const href = decodeEntities(m[2]);
-            const inner = m[3];
-
-            // Restrict to novel-page links when a path segment is
-            // required (primary pass).
-            if (requirePathSegment && href.indexOf(requirePathSegment) === -1) {
-                continue;
-            }
-
-            // A real card link wraps a cover <img>. Anchors without
-            // one are nav / breadcrumb / "view all" links — skip.
-            const imgMatch = inner.match(/<img\b([^>]*)>/i);
-            if (!imgMatch) continue;
-
-            // Dedup — the same novel can be linked more than once.
-            if (seen[href]) continue;
-            seen[href] = true;
-
-            // Title preference: <a title> attr → .tt text → inner text.
-            // All run through decodeEntities so Arabic titles with
-            // encoded spaces / punctuation (&nbsp;, &#8211;, …) render
-            // correctly instead of as literal entity codes.
-            let title = '';
-            const titleAttrMatch = openAttrs.match(
-                /\btitle\s*=\s*["']([^"']+)["']/i,
-            );
-            if (titleAttrMatch) title = titleAttrMatch[1];
-            if (!title) {
-                const ttMatch = inner.match(
-                    /class\s*=\s*["'][^"']*\btt\b[^"']*["'][^>]*>([\s\S]*?)<\//i,
-                );
-                if (ttMatch) title = ttMatch[1];
-            }
-            if (!title) title = inner;
-            title = app.utils.cleanText(stripTags(title));
-            if (!title) continue;
-
-            // Cover — prefer data-src / data-lazy-src (real lazy URL)
-            // over src (often a 1×1 placeholder).
-            const attrs = imgMatch[1];
-            const dataSrc = attrs.match(
-                /\bdata-(?:lazy-)?src\s*=\s*["']([^"']+)["']/i,
-            );
-            const src = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
-            const coverSrc = decodeEntities(
-                (dataSrc ? dataSrc[1] : null) || (src ? src[1] : '') || '',
-            );
-
-            items.push({
-                url: app.utils.absoluteUrl(this.baseUrl, href),
-                title: title,
-                coverUrl: coverSrc
-                    ? app.utils.absoluteUrl(this.baseUrl, coverSrc)
-                    : null,
-            });
-        }
-        return items;
-    },
-
-    // Internal — pull the chapter-list markup out of the RAW page HTML.
-    // Locates the `.eplister` (or `#chapterlist` / `.bxcl`) container,
-    // then returns everything up to the first </ul> — the span that
-    // holds all chapter <li>. Mirrors how LNReader streams the raw HTML
-    // (resetting its chapter-parse flag on </ul>), and sidesteps
-    // package:html dropping <li> on huge lists. Falls back to the whole
-    // page if the container isn't found.
-    _extractChapterListHtml(html) {
-        if (!html) return '';
-        // kolnovel splits long novels into MULTIPLE volume sections, each
-        // in its OWN `.eplister` block. LNReader re-arms its chapter
-        // parser on every element whose class includes `eplister`, so it
-        // reads EVERY volume; reading only the first gave just one
-        // volume's chapters. So collect ALL `.eplister` (/`.bxcl`)
-        // blocks. For each, take from just after its open tag up to the
-        // first </ul> — the span holding that volume's <li>. Concatenate.
-        const parts = [];
-        const containerRe =
-            /<(?:div|section|ul)\b[^>]*\bclass\s*=\s*["'][^"']*\b(?:eplister|bxcl)\b[^"']*["'][^>]*>/gi;
-        let m;
-        while ((m = containerRe.exec(html)) !== null) {
-            const region = html.slice(m.index + m[0].length);
-            const end = region.search(/<\/ul>/i);
-            parts.push(end === -1 ? region : region.slice(0, end));
-        }
-        if (parts.length === 0) {
-            const idm = html.match(
-                /<div\b[^>]*\bid\s*=\s*["']chapterlist["'][^>]*>/i,
-            );
-            if (idm) {
-                const region = html.slice(idm.index + idm[0].length);
-                const end = region.search(/<\/ul>/i);
-                parts.push(end === -1 ? region : region.slice(0, end));
-            }
-        }
-        return parts.join('\n');
-    },
-
-    // Internal — chapter-list parser. Operates on the innerHTML of
-    // the .eplister wrapper. Each row is roughly:
-    //   <li>
-    //     <a href="...">
-    //       <div class="epl-num">12</div>
-    //       <div class="epl-title">My Novel 12 - The Showdown</div>
-    //       <div class="epl-date">2 days ago</div>
-    //       <div class="epl-price">Free</div>
-    //     </a>
-    //   </li>
-    // Returns objects matching `getNovelDetails` chapter contract.
-    _parseChapters(innerHtml, novelTitle) {
-        if (!innerHtml) return [];
         const chapters = [];
-        const liRe = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
+        const seen = {};
+        const rowRe =
+            /<a\b([^>]*\bclass\s*=\s*["'][^"']*\bchapter-row\b[^"']*["'][^>]*)>([\s\S]*?)<\/a>/gi;
         let m;
-        let idx = 0;
-        while ((m = liRe.exec(innerHtml)) !== null) {
-            const block = m[1];
-            const hrefMatch = block.match(
-                /<a\b[^>]*href\s*=\s*["']([^"']+)["']/i,
-            );
-            if (!hrefMatch) continue;
-            const href = decodeEntities(hrefMatch[1]);
+        while ((m = rowRe.exec(region)) !== null) {
+            const attrs = m[1];
+            const inner = m[2];
+            const href = attrOf(attrs, 'href');
+            if (!href || href.charAt(0) === '#') continue;
+            const url = app.utils.absoluteUrl(novelUrl, href);
+            if (seen[url]) continue;
+            seen[url] = true;
 
-            let name = '';
-            const titleMatch = block.match(
-                /<[^>]*class\s*=\s*"[^"]*\bepl-title\b[^"]*"[^>]*>([\s\S]*?)<\//i,
+            const nameMatch = inner.match(/<span\b[^>]*>([\s\S]*?)<\/span>/i);
+            const name = app.utils.cleanText(
+                stripTags(nameMatch ? nameMatch[1] : inner),
             );
-            if (titleMatch) {
-                name = stripTags(titleMatch[1]).trim();
-            }
-            // Strip leading novel-title prefix (kolnovel doubles it).
-            if (novelTitle && name && name.startsWith(novelTitle)) {
-                name = name.substring(novelTitle.length).trim();
-            }
-            if (!name) {
-                // Fall back to anchor text.
-                const aTextMatch = block.match(
-                    /<a\b[^>]*>([\s\S]*?)<\/a>/i,
-                );
-                if (aTextMatch) name = stripTags(aTextMatch[1]).trim();
-            }
 
-            const numMatch = block.match(
-                /<[^>]*class\s*=\s*"[^"]*\bepl-num\b[^"]*"[^>]*>([\s\S]*?)<\//i,
-            );
-            let chapterNumber = null;
-            if (numMatch) {
-                const ns = stripTags(numMatch[1]).match(
-                    /(\d+(?:\.\d+)?)/,
-                );
-                if (ns) chapterNumber = parseFloat(ns[1]);
-            }
+            const numRaw = attrOf(attrs, 'data-chapter-number');
+            const num = numRaw != null ? parseFloat(numRaw) : NaN;
+            const sortRaw = attrOf(attrs, 'data-chapter-sort');
+            const sort = sortRaw != null ? parseFloat(sortRaw) : num;
 
-            const dateMatch = block.match(
-                /<[^>]*class\s*=\s*"[^"]*\bepl-date\b[^"]*"[^>]*>([\s\S]*?)<\//i,
-            );
-            const dateUpload = dateMatch
-                ? app.utils.parseDate(stripTags(dateMatch[1]).trim())
+            // "2026-05-27 04:05:04" → ISO, which the app parses directly.
+            const timeMatch = inner.match(/<time\b[^>]*>([\s\S]*?)<\/time>/i);
+            const when = timeMatch
+                ? app.utils.cleanText(stripTags(timeMatch[1]))
+                : '';
+            const iso = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(when)
+                ? when.replace(' ', 'T')
                 : null;
 
             chapters.push({
-                url: app.utils.absoluteUrl(this.baseUrl, href),
-                name: name || `Chapter ${idx + 1}`,
-                chapterNumber: chapterNumber,
-                dateUpload: dateUpload,
+                url: url,
+                name: name || 'الفصل ' + (isNaN(num) ? chapters.length + 1 : num),
+                chapterNumber: isNaN(num) ? null : num,
+                dateUpload: iso,
+                sort: isNaN(sort) ? null : sort,
+                index: chapters.length,
             });
-            idx++;
         }
-        return chapters;
+
+        // The site lists newest first. Sort by its own key when every row
+        // has one (ties keep reading order); otherwise reverse page order.
+        const sortable = chapters.every(function (c) {
+            return c.sort !== null;
+        });
+        if (sortable) {
+            chapters.sort(function (a, b) {
+                return a.sort - b.sort || b.index - a.index;
+            });
+        } else {
+            chapters.reverse();
+        }
+        return chapters.map(function (c) {
+            return {
+                url: c.url,
+                name: c.name,
+                chapterNumber: c.chapterNumber,
+                dateUpload: c.dateUpload,
+            };
+        });
+    },
+
+    async _meta(doc, property) {
+        const el = await doc.querySelector(`meta[property="${property}"]`);
+        return el ? app.utils.cleanText((await el.attr('content')) || '') : '';
+    },
+
+    // The prose is div.chapter-content's own <p> children. The same div
+    // also holds an ad block (an iframe and an "Advertise here" link) and
+    // a script, so only DIRECT <p> children count. `html` is not sent:
+    // the app prefers it, and the container's HTML would carry the ad.
+    async getChapter(chapterUrl) {
+        const html = await this._safeFetch(chapterUrl);
+        const doc = await app.parseHtml(html);
+        const content = await doc.querySelector('div.chapter-content');
+        if (!content) {
+            throw new Error(
+                'novelsparadise: لم يُعثر على نص الفصل — ربما تغيّر تصميم الموقع.',
+            );
+        }
+        const paragraphs = [];
+        for (const p of await doc.querySelectorAll('div.chapter-content > p')) {
+            // The first line is often a markdown-bold heading:
+            // "**الفصل 960: …**".
+            const text = app.utils
+                .cleanText(await p.text())
+                .replace(/^\*\*\s*([\s\S]*?)\s*\*\*$/, '$1');
+            if (text) paragraphs.push(text);
+        }
+        if (paragraphs.length === 0) {
+            throw new Error('novelsparadise: الفصل فارغ.');
+        }
+        return { paragraphs: paragraphs };
     },
 };
 
+// Module-private — the value of one attribute in a raw opening tag's
+// attribute string, entity-decoded; null when absent.
+function attrOf(attrs, name) {
+    const re = new RegExp(
+        '(?:^|\\s)' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')',
+        'i',
+    );
+    const m = attrs.match(re);
+    if (!m) return null;
+    return decodeEntities(m[1] != null ? m[1] : m[2]);
+}
+
 // Module-private — decode HTML entities. Covers hex (`&#x2019;`) +
 // decimal (`&#8211;`) numeric refs plus the common named ones. `&amp;`
-// is decoded LAST so we don't double-decode `&amp;#39;`. This is the
-// fix for garbled Arabic titles — attribute values + serialized
-// innerHTML carry entities the regex paths would otherwise pass
-// through verbatim (the DOM path via app.parseHtml decodes for free).
+// is decoded LAST so we don't double-decode `&amp;#39;`.
 function decodeEntities(s) {
     return String(s || '')
         .replace(/&#x([0-9a-fA-F]+);/g, function (_, h) {
@@ -579,7 +360,7 @@ function decodeEntities(s) {
 }
 
 // Module-private — strip every tag from an HTML fragment, then decode
-// entities. Hoisted so `_parseChapters` / `_parseList` can call it.
+// entities.
 function stripTags(s) {
     return decodeEntities(String(s || '').replace(/<[^>]+>/g, ''));
 }
