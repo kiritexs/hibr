@@ -1,6 +1,6 @@
 # Notices
 
-Hibr (حبر) is part of Waraq and is under Waraq's licence: see
+Hibr (حبر) is part of Waraq and is under Waraq's license: see
 [LICENSE](LICENSE) ([العربية](LICENSE.ar.md)). The following belong to
 others and keep their own terms.
 
@@ -8,7 +8,7 @@ others and keep their own terms.
 
 Most of Hibr's plugins are ported from
 [LNReader's plugins](https://github.com/lnreader/lnreader-plugins). Those
-parts keep LNReader's licence:
+parts keep LNReader's license:
 
 ```
 MIT License

@@ -105,9 +105,9 @@ https://raw.githubusercontent.com/kiritexs/hibr/main/index.min.json
 The sources appear under **Available** — tap **Install**.
 
 To try your own changes before sending them, run `node plugin-server.mjs`
-and add the address it prints. (A fork of Hibr may only be used for
-yourself and for pull requests here; publishing it as another plugin
-repository isn't allowed. See [LICENSE](LICENSE).)
+and add the address it prints. (A fork of Hibr must follow the fork
+rules in Section 2 of the [LICENSE](LICENSE): it stays public, says it's
+a fork, and its plugins aren't published or listed anywhere else.)
 
 The manifest's `codeUrl`s and `iconUrl`s are relative, so they resolve
 against the repository's address automatically.
@@ -123,9 +123,9 @@ is not affiliated with any of these sites, and a source is listed here only
 for as long as it works. If you own a site and want its plugin removed,
 open an issue.
 
-## Credits and licence
+## Credits and license
 
-Hibr is part of Waraq and is under Waraq's licence, the
+Hibr is part of Waraq and is under Waraq's license, the
 [Waraq Source-Available License](LICENSE) ([العربية](LICENSE.ar.md)):
 you may use these plugins in Waraq, but not copy them into another
 repository or app. Most plugins are ported from
