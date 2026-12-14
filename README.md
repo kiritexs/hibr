@@ -121,11 +121,13 @@ open an issue.
 
 ## Credits and licence
 
-Most plugins are ported from
-[LNReader-plugins](https://github.com/LNReader/lnreader-plugins) (MIT,
-© 2021 Rajarshee Chatterjee) and the icons are LNReader's own, from
-`public/static/` in their repo. Hibr is MIT-licensed too — see
-[LICENSE](LICENSE).
+Hibr is part of Waraq and is under Waraq's licence, the
+[Waraq Source-Available License](LICENSE) ([العربية](LICENSE.ar.md)):
+you may use these plugins in Waraq, but not copy them into another
+repository or app. Most plugins are ported from
+[LNReader-plugins](https://github.com/LNReader/lnreader-plugins); those
+parts keep LNReader's MIT notice, and the icons belong to their sites.
+See [NOTICE.md](NOTICE.md).
 
 ## Updating a plugin
 
