@@ -104,9 +104,13 @@ https://raw.githubusercontent.com/kiritexs/hibr/main/index.min.json
 
 The sources appear under **Available** — tap **Install**.
 
-A fork works the same way: push it to any public Git host and add the
-**raw** URL of its `index.min.json`. The manifest's `codeUrl`s and
-`iconUrl`s are relative, so they resolve against that URL automatically.
+To try your own changes before sending them, run `node plugin-server.mjs`
+and add the address it prints. (A fork of Hibr may only be used for
+yourself and for pull requests here; publishing it as another plugin
+repository isn't allowed. See [LICENSE](LICENSE).)
+
+The manifest's `codeUrl`s and `iconUrl`s are relative, so they resolve
+against the repository's address automatically.
 On install the app sha256-verifies each `*.js` against the `checksum` in
 the manifest — keep `.gitattributes` (LF) so the bytes, and therefore the
 hash, stay stable.
