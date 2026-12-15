@@ -256,18 +256,14 @@ in THIRD_PARTY_NOTICES.md (in Hibr, NOTICE.md):
   (b) Plugins and plugin repositories made by other people, which each
       carry their own license.
 
-  (c) Code ported from Mihon (Apache-2.0), in
-      lib/core/utils/chapter_number.dart and
-      lib/core/utils/fetch_interval.dart.
-
-  (d) The Public Suffix List (Mozilla Public License 2.0), in
+  (c) The Public Suffix List (Mozilla Public License 2.0), in
       lib/core/network/public_suffix_list.g.dart.
 
-  (e) The fonts the Work loads (Inter and Lora, SIL Open Font License
+  (d) The fonts the Work loads (Inter and Lora, SIL Open Font License
       1.1), and every software library, SDK, and package the Work depends
       on (MIT, BSD, Apache-2.0, and others).
 
-  (f) In Hibr: the parts of plugins ported from LNReader's plugins
+  (e) In Hibr: the parts of plugins ported from LNReader's plugins
       (https://github.com/lnreader/lnreader-plugins, MIT License,
       Copyright (c) 2021 Rajarshee Chatterjee), which keep that notice;
       and the sites' icons and logos, which belong to those sites.
