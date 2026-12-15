@@ -195,8 +195,9 @@ granted by the Author.
 -----------------------------------------------------
 
 Bug reports, translations, and pull requests are welcome in the official
-repository and in Hibr (see CONTRIBUTING.md in each); for a larger
-change, please open an issue first. If you submit, propose, push, or
+repository and in Hibr (see docs/CONTRIBUTING.md in the official
+repository and CONTRIBUTING.md in Hibr); for a larger change, please
+open an issue first. If you submit, propose, push, or
 otherwise make available any contribution — including any code,
 translation, modification, fix, branch, pull request, feedback,
 suggestion, or idea (a "Contribution") — relating to the Work, then by
@@ -246,7 +247,7 @@ Plugins published elsewhere stay yours (Section 2(d)).
 
 The following are NOT part of the Work, are not owned by the Author, and
 are not licensed by this LICENSE. Each stays under its own terms, listed
-in THIRD_PARTY_NOTICES.md (in Hibr, NOTICE.md):
+in docs/THIRD_PARTY_NOTICES.md (in Hibr, NOTICE.md):
 
   (a) The novels, chapters, covers, and other content that Waraq shows,
       which belong to their authors and the sites that publish them. The
@@ -267,6 +268,15 @@ in THIRD_PARTY_NOTICES.md (in Hibr, NOTICE.md):
       (https://github.com/lnreader/lnreader-plugins, MIT License,
       Copyright (c) 2021 Rajarshee Chatterjee), which keep that notice;
       and the sites' icons and logos, which belong to those sites.
+
+  (f) In versions of Waraq before commit e906083 (2026-12-15): the code
+      in lib/core/utils/chapter_number.dart and
+      lib/core/utils/fetch_interval.dart that was ported from Mihon
+      (https://github.com/mihonapp/mihon, Apache License 2.0, Copyright
+      (c) 2015 Javier Tomás and Copyright (c) 2024 Mihon Open Source
+      Project). In those versions it keeps the Apache License 2.0 and
+      Mihon's notices. From that commit on, both files were rewritten
+      for Waraq and contain none of it.
 
 Nothing in this LICENSE grants additional rights to those components or
 modifies their original licenses.
@@ -484,9 +494,10 @@ USE.
       a translation differs from this English text, the English text
       governs.
 
-  (k) Other documents. README, CONTRIBUTING, PRIVACY, THIRD_PARTY_NOTICES,
-      NOTICE, and other files in the repository explain the Work but grant
-      no rights. If any of them seems to conflict with this LICENSE about
+  (k) Other documents. The README files, docs/CONTRIBUTING.md,
+      docs/PRIVACY.md, docs/THIRD_PARTY_NOTICES.md, Hibr's
+      CONTRIBUTING.md and NOTICE.md, and other files in the repositories
+      explain the Work but grant no rights. If any of them seems to conflict with this LICENSE about
       your rights in the Work, this LICENSE governs.
 
 
